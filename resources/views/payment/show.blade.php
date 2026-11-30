@@ -86,4 +86,10 @@
             });
         </script>
     @endif
+
+    @if ($order->table->is_active)
+        <p style="margin-top: 24px;">
+            <a href="{{ url('/menu/' . $order->table->qr_token) }}">Kembali ke menu</a>
+        </p>
+    @endif
 @endsection
