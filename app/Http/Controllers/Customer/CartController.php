@@ -42,4 +42,22 @@ class CartController extends Controller
 
         return redirect()->route('cart.index')->with('success', $menu->name . ' masuk ke keranjang.');
     }
+
+    public function update(Request $request, int $menuItemId)
+    {
+        $data = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        Cart::setQty($menuItemId, (int) $data['quantity']);
+
+        return redirect()->route('cart.index')->with('success', 'Jumlah diperbarui.');
+    }
+
+    public function remove(int $menuItemId)
+    {
+        Cart::remove($menuItemId);
+
+        return redirect()->route('cart.index')->with('success', 'Menu dihapus dari keranjang.');
+    }
 }
