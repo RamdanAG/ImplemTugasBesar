@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Constants\OrderStatus;
+use App\Constants\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
 use App\Models\Order;
@@ -113,6 +114,37 @@ class OrderController extends Controller
         session()->push('pesanan_saya', $order->order_number);
 
         return redirect(url('/payment/' . $order->order_number));
+    }
+
+    public function show(string $orderNumber)
+    {
+        if (!in_array($orderNumber, session('pesanan_saya', []), true)) {
+            abort(404);
+        }
+
+        $order = Order::with(['items', 'table', 'statusHistories'])
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
+
+        $sudahDibayar = $order->payments()->where('status', PaymentStatus::PAID)->exists();
+        $terakhir = $order->payments()->latest('id')->first();
+        $statusBayar = $sudahDibayar ? PaymentStatus::PAID : ($terakhir->status ?? 'none');
+
+        $bisaDibayar = !$sudahDibayar && $order->status !== OrderStatus::CANCELLED;
+
+        return view('order.show', compact('order', 'statusBayar', 'bisaDibayar'));
+    }
+
+    public function history()
+    {
+        $nomor = session('pesanan_saya', []);
+
+        $orders = Order::with('table')
+            ->whereIn('order_number', $nomor)
+            ->orderByDesc('id')
+            ->get();
+
+        return view('order.history', compact('orders'));
     }
 
     private function nomorUnik(): string

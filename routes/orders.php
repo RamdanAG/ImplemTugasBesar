@@ -12,3 +12,5 @@ Route::delete('cart/items/{menuItemId}', [CartController::class, 'remove'])
     ->whereNumber('menuItemId')->name('cart.remove');
 Route::get('checkout', [OrderController::class, 'checkout'])->name('checkout.show');
 Route::post('checkout', [OrderController::class, 'store'])->name('checkout.store');
+Route::get('orders', [OrderController::class, 'history'])->name('order.history');
+Route::get('order/{orderNumber}', [OrderController::class, 'show'])->name('order.show');
