@@ -3,130 +3,149 @@
 @section('title', 'Laporan')
 
 @section('content')
-    <h1>Laporan Penjualan</h1>
+    <div class="mn-page-header mn-flex-between">
+        <div>
+            <h1 class="mn-page-title">Laporan Penjualan</h1>
+            <p class="mn-page-subtitle">Ringkasan omzet, menu terlaris, dan rekap harian maupun bulanan.</p>
+        </div>
+        <a class="mn-btn mn-btn--secondary" href="{{ route('admin.reports.export', request()->only(['jenis', 'tanggal', 'bulan'])) }}">
+            Unduh CSV
+        </a>
+    </div>
 
     @if ($errors->any())
-        <div class="pesan">{{ $errors->first() }}</div>
+        <div class="mn-alert mn-alert--error">{{ $errors->first() }}</div>
     @endif
 
-    <p>
-        <a href="">Ini Test</a>
+    <div class="mn-tabs">
         <a href="{{ route('admin.reports.index', ['jenis' => 'harian']) }}"
-           class="tab {{ $jenis === 'harian' ? 'aktif' : '' }}">Harian</a>
+           class="mn-tab {{ $jenis === 'harian' ? 'is-active' : '' }}">Harian</a>
         <a href="{{ route('admin.reports.index', ['jenis' => 'bulanan']) }}"
-           class="tab {{ $jenis === 'bulanan' ? 'aktif' : '' }}">Bulanan</a>
-    </p>
+           class="mn-tab {{ $jenis === 'bulanan' ? 'is-active' : '' }}">Bulanan</a>
+    </div>
 
-    <form method="GET" action="{{ route('admin.reports.index') }}" class="filter">
+    <form method="GET" action="{{ route('admin.reports.index') }}" class="mn-filter-bar">
         <input type="hidden" name="jenis" value="{{ $jenis }}">
 
         @if ($jenis === 'harian')
-            <div>
-                <label for="tanggal">Tanggal</label>
-                <input type="date" id="tanggal" name="tanggal" value="{{ $nilaiTanggal }}">
+            <div class="mn-filter-field" style="max-width: 260px;">
+                <label class="mn-label" for="tanggal">Tanggal</label>
+                <input type="date" id="tanggal" name="tanggal" class="mn-input" value="{{ $nilaiTanggal }}">
             </div>
         @else
-            <div>
-                <label for="bulan">Bulan</label>
-                <input type="month" id="bulan" name="bulan" value="{{ $nilaiBulan }}">
+            <div class="mn-filter-field" style="max-width: 260px;">
+                <label class="mn-label" for="bulan">Bulan</label>
+                <input type="month" id="bulan" name="bulan" class="mn-input" value="{{ $nilaiBulan }}">
             </div>
         @endif
 
-        <button type="submit">Tampilkan</button>
+        <button type="submit" class="mn-btn mn-btn--primary">Tampilkan</button>
     </form>
 
-    <h2>Periode: {{ $judul }}</h2>
+    <h2 class="mn-section-title">Periode: {{ $judul }}</h2>
 
-    <div class="ringkasan">
-        <div>
-            <span>Jumlah pesanan</span>
-            <strong>{{ $jumlahPesanan }}</strong>
+    <div class="mn-kpi-grid">
+        <div class="mn-kpi">
+            <div class="mn-kpi-label">Jumlah pesanan</div>
+            <div class="mn-kpi-value">{{ $jumlahPesanan }}</div>
         </div>
-        <div>
-            <span>Total penjualan</span>
-            <strong>Rp {{ number_format($totalPenjualan, 0, ',', '.') }}</strong>
+        <div class="mn-kpi">
+            <div class="mn-kpi-label">Total penjualan</div>
+            <div class="mn-kpi-value" style="color: var(--brand);">Rp {{ number_format($totalPenjualan, 0, ',', '.') }}</div>
         </div>
     </div>
 
-    <h2>Menu terlaris</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Menu</th>
-                <th class="angka">Terjual</th>
-                <th class="angka">Omzet</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($menuTerlaris as $i => $menu)
+    <h2 class="mn-section-title">Menu terlaris</h2>
+    <div class="mn-table-wrap">
+        <table class="mn-table">
+            <thead>
                 <tr>
-                    <td>{{ $i + 1 }}</td>
-                    <td>{{ $menu->menu_name }}</td>
-                    <td class="angka">{{ $menu->jumlah }}</td>
-                    <td class="angka">Rp {{ number_format($menu->omzet, 0, ',', '.') }}</td>
+                    <th style="width: 56px;">#</th>
+                    <th>Menu</th>
+                    <th class="mn-right">Terjual</th>
+                    <th class="mn-right">Omzet</th>
                 </tr>
-            @empty
-                <tr>
-                    <td colspan="4">Belum ada penjualan pada periode ini.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse ($menuTerlaris as $i => $menu)
+                    <tr>
+                        <td><span class="mn-badge mn-badge--neutral">{{ $i + 1 }}</span></td>
+                        <td><strong>{{ $menu->menu_name }}</strong></td>
+                        <td class="mn-right mn-num">{{ $menu->jumlah }}</td>
+                        <td class="mn-right mn-num"><strong>Rp {{ number_format($menu->omzet, 0, ',', '.') }}</strong></td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 28px; color: var(--text-secondary);">
+                            Belum ada penjualan pada periode ini.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
     @if ($jenis === 'harian')
-        <h2>Transaksi hari ini</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Jam</th>
-                    <th>No. Pesanan</th>
-                    <th>Metode</th>
-                    <th class="angka">Nominal</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($daftar as $p)
+        <h2 class="mn-section-title">Transaksi hari ini</h2>
+        <div class="mn-table-wrap">
+            <table class="mn-table">
+                <thead>
                     <tr>
-                        <td>{{ $p->paid_at->format('H:i') }}</td>
-                        <td>{{ $p->order->order_number }}</td>
-                        <td>{{ \App\Constants\PaymentMethod::label($p->payment_method) }}</td>
-                        <td class="angka">Rp {{ number_format($p->amount, 0, ',', '.') }}</td>
+                        <th>Jam</th>
+                        <th>No. Pesanan</th>
+                        <th>Metode</th>
+                        <th class="mn-right">Nominal</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="4">Tidak ada transaksi berhasil pada tanggal ini.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse ($daftar as $p)
+                        <tr>
+                            <td class="mn-num">{{ $p->paid_at->format('H:i') }}</td>
+                            <td><strong>{{ $p->order->order_number }}</strong></td>
+                            <td>{{ \App\Constants\PaymentMethod::label($p->payment_method) }}</td>
+                            <td class="mn-right mn-num"><strong>Rp {{ number_format($p->amount, 0, ',', '.') }}</strong></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 28px; color: var(--text-secondary);">
+                                Tidak ada transaksi berhasil pada tanggal ini.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     @else
-        <h2>Rekap per hari</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Tanggal</th>
-                    <th class="angka">Jumlah pesanan</th>
-                    <th class="angka">Total penjualan</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($perHari as $hari)
+        <h2 class="mn-section-title">Rekap per hari</h2>
+        <div class="mn-table-wrap">
+            <table class="mn-table">
+                <thead>
                     <tr>
-                        <td>{{ \Illuminate\Support\Carbon::parse($hari->tanggal)->format('d/m/Y') }}</td>
-                        <td class="angka">{{ $hari->jumlah_pesanan }}</td>
-                        <td class="angka">Rp {{ number_format($hari->total, 0, ',', '.') }}</td>
+                        <th>Tanggal</th>
+                        <th class="mn-right">Jumlah pesanan</th>
+                        <th class="mn-right">Total penjualan</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="3">Tidak ada penjualan pada bulan ini.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse ($perHari as $hari)
+                        <tr>
+                            <td class="mn-num">{{ \Illuminate\Support\Carbon::parse($hari->tanggal)->format('d/m/Y') }}</td>
+                            <td class="mn-right mn-num">{{ $hari->jumlah_pesanan }}</td>
+                            <td class="mn-right mn-num"><strong>Rp {{ number_format($hari->total, 0, ',', '.') }}</strong></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 28px; color: var(--text-secondary);">
+                                Tidak ada penjualan pada bulan ini.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     @endif
 
-    <p class="catatan">
+    <p class="mn-note">
         Penjualan dihitung dari pembayaran berstatus paid pada pesanan yang tidak dibatalkan,
         berdasarkan waktu bayar. Pembayaran gagal, pending, dan pesanan dibatalkan tidak dihitung.
     </p>

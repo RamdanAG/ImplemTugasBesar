@@ -3,99 +3,134 @@
 @section('title', 'Pembayaran')
 
 @section('content')
-    <h1>Pembayaran</h1>
-    <p class="muted">
-        Pesanan {{ $order->order_number }} &middot; Meja {{ $order->table->table_number }}
-    </p>
+    <div class="mn-page-header">
+        <h1 class="mn-page-title">Pembayaran</h1>
+        <p class="mn-page-subtitle">
+            Pesanan {{ $order->order_number }} &middot; Meja {{ $order->table->table_number }}
+        </p>
+    </div>
 
-    <h2>Ringkasan pesanan</h2>
-    <table>
-        @foreach ($order->items as $item)
-            <tr>
-                <td>{{ $item->menu_name }} x{{ $item->quantity }}</td>
-                <td class="angka">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
-            </tr>
-        @endforeach
-        <tr class="total">
-            <td>Total</td>
-            <td class="angka">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
-        </tr>
-    </table>
+    <div class="mn-card">
+        <h2 class="mn-section-title" style="margin-top: 0;">Ringkasan pesanan</h2>
+        <div class="mn-line-list">
+            @foreach ($order->items as $item)
+                <div class="mn-line-item">
+                    <span>{{ $item->menu_name }} x{{ $item->quantity }}</span>
+                    <span class="mn-num" style="font-weight: 700;">
+                        Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                    </span>
+                </div>
+            @endforeach
+        </div>
+        <div class="mn-line-total">
+            <span>Total</span>
+            <span class="mn-price mn-num">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
+        </div>
+    </div>
 
     @if ($sudahDibayar)
-        <h2>Status</h2>
-        <div class="pesan">Pesanan ini sudah dibayar.</div>
+        <div class="mn-card" style="margin-top: 16px;">
+            <h2 class="mn-section-title" style="margin-top: 0;">Status</h2>
+            <div class="mn-alert mn-alert--success" style="margin-bottom: 0;">
+                Pesanan ini sudah dibayar.
+            </div>
+        </div>
     @elseif (! $bisaDibayar)
-        <h2>Status</h2>
-        <div class="pesan">Pesanan ini sudah dibatalkan, jadi tidak bisa dibayar.</div>
+        <div class="mn-card" style="margin-top: 16px;">
+            <h2 class="mn-section-title" style="margin-top: 0;">Status</h2>
+            <div class="mn-alert mn-alert--error" style="margin-bottom: 0;">
+                Pesanan ini sudah dibatalkan, jadi tidak bisa dibayar.
+            </div>
+        </div>
     @else
-        <h2>Pilih metode pembayaran</h2>
-        <p class="muted" style="margin-bottom: 8px;">Pembayaran ini hanya simulasi, tidak ada uang sungguhan.</p>
+        <div class="mn-card" style="margin-top: 16px;">
+            <h2 class="mn-section-title" style="margin-top: 0;">Pilih metode pembayaran</h2>
+            <p class="mn-muted" style="margin: 0 0 14px;">
+                Pembayaran ini hanya simulasi, tidak ada uang sungguhan.
+            </p>
 
-        <form method="POST" action="{{ route('payment.store', $order->order_number) }}">
-            @csrf
+            <form method="POST" action="{{ route('payment.store', $order->order_number) }}">
+                @csrf
 
-            <label class="opsi">
-                <input type="radio" name="payment_method" value="qris" required> QRIS
-            </label>
-            <div class="instruksi" id="instruksi-qris">
-                Scan kode QR di bawah lewat aplikasi pembayaran (simulasi).
-                <div class="kotak-qr">QR simulasi</div>
-                Setelah itu tekan tombol Bayar.
-            </div>
+                <label class="mn-pay-option">
+                    <input type="radio" name="payment_method" value="qris" required>
+                    <div>
+                        <strong>QRIS</strong>
+                        <div class="mn-muted">Bayar instan lewat scan QR (simulasi)</div>
+                    </div>
+                </label>
+                <div class="mn-pay-instruction" id="instruksi-qris">
+                    <p style="margin: 0 0 8px;">Scan kode QR di bawah lewat aplikasi pembayaran (simulasi).</p>
+                    <div class="mn-qr-box">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"></path>
+                        </svg>
+                        <span>QR simulasi</span>
+                    </div>
+                    <p class="mn-muted" style="margin: 0; text-align: center;">Setelah itu tekan tombol Bayar.</p>
+                </div>
 
-            <label class="opsi">
-                <input type="radio" name="payment_method" value="bank_transfer"> Transfer bank
-            </label>
-            <div class="instruksi" id="instruksi-bank_transfer">
-                Transfer ke rekening berikut (simulasi):<br>
-                <strong>1234 5678 90</strong> a.n. Menora<br>
-                Nominal: Rp {{ number_format($order->total_amount, 0, ',', '.') }}<br>
-                Setelah itu tekan tombol Bayar.
-            </div>
+                <label class="mn-pay-option">
+                    <input type="radio" name="payment_method" value="bank_transfer">
+                    <div>
+                        <strong>Transfer bank</strong>
+                        <div class="mn-muted">Transfer virtual account / rekening Menora (simulasi)</div>
+                    </div>
+                </label>
+                <div class="mn-pay-instruction" id="instruksi-bank_transfer">
+                    Transfer ke rekening berikut (simulasi):<br>
+                    <strong style="font-size: 16px;">1234 5678 90</strong> a.n. Menora<br>
+                    Nominal: <strong class="mn-num">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong><br>
+                    Setelah itu tekan tombol Bayar.
+                </div>
 
-            <button type="submit" name="hasil" value="berhasil" id="tombol-bayar">
-                Bayar Rp {{ number_format($order->total_amount, 0, ',', '.') }}
-            </button>
-            <button type="submit" name="hasil" value="gagal" class="sekunder">
-                Simulasikan pembayaran gagal
-            </button>
-        </form>
+                <div class="mn-stack-sm" style="margin-top: 16px;">
+                    <button type="submit" name="hasil" value="berhasil" id="tombol-bayar" class="mn-btn mn-btn--primary mn-btn--block">
+                        Bayar Rp {{ number_format($order->total_amount, 0, ',', '.') }}
+                    </button>
+                    <button type="submit" name="hasil" value="gagal" class="mn-btn mn-btn--secondary mn-btn--block">
+                        Simulasikan pembayaran gagal
+                    </button>
+                </div>
+            </form>
 
-        <script>
-            // tampilkan instruksi sesuai metode yang dipilih
-            var radios = document.querySelectorAll('input[name="payment_method"]');
-            radios.forEach(function (radio) {
-                radio.addEventListener('change', function () {
-                    document.querySelectorAll('.instruksi').forEach(function (kotak) {
-                        kotak.style.display = 'none';
+            <script>
+                var radios = document.querySelectorAll('input[name="payment_method"]');
+                radios.forEach(function (radio) {
+                    radio.addEventListener('change', function () {
+                        document.querySelectorAll('.mn-pay-instruction').forEach(function (kotak) {
+                            kotak.style.display = 'none';
+                        });
+                        document.getElementById('instruksi-' + radio.value).style.display = 'block';
                     });
-                    document.getElementById('instruksi-' + radio.value).style.display = 'block';
                 });
-            });
 
-                        // matikan tombol setelah diklik supaya tidak terkirim dua kali
-            var form = document.querySelector('form');
-            form.addEventListener('submit', function () {
-                // pakai setTimeout supaya nilai tombol tetap ikut terkirim
-                setTimeout(function () {
-                    form.querySelectorAll('button').forEach(function (tombol) {
-                        tombol.disabled = true;
-                    });
-                }, 0);
-            });
-        </script>
+                var form = document.querySelector('form');
+                form.addEventListener('submit', function () {
+                    setTimeout(function () {
+                        form.querySelectorAll('button').forEach(function (tombol) {
+                            tombol.disabled = true;
+                        });
+                    }, 0);
+                });
+            </script>
+        </div>
     @endif
 
-    @if (in_array($order->order_number, session('pesanan_saya', []), true))
-        <p style="margin-top: 24px;">
-            <a href="{{ url('/order/' . $order->order_number) }}">Lihat status pesanan</a>
-        </p>
-    @endif
+    <div class="mn-stack-sm" style="margin-top: 20px;">
+        @if (in_array($order->order_number, session('pesanan_saya', []), true))
+            <a href="{{ url('/order/' . $order->order_number) }}" class="mn-btn mn-btn--dark mn-btn--block">
+                Lihat status pesanan
+            </a>
+        @endif
 
-    @if ($order->table->is_active)
-        <p style="margin-top: 24px;">
-            <a href="{{ url('/menu/' . $order->table->qr_token) }}">Kembali ke menu</a>
-        </p>
-    @endif
+        @if ($order->table->is_active)
+            <a href="{{ url('/menu/' . $order->table->qr_token) }}" class="mn-btn mn-btn--secondary mn-btn--block">
+                Kembali ke menu
+            </a>
+        @endif
+    </div>
 @endsection
