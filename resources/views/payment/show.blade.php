@@ -87,6 +87,12 @@
         </script>
     @endif
 
+    @if (in_array($order->order_number, session('pesanan_saya', []), true))
+        <p style="margin-top: 24px;">
+            <a href="{{ url('/order/' . $order->order_number) }}">Lihat status pesanan</a>
+        </p>
+    @endif
+
     @if ($order->table->is_active)
         <p style="margin-top: 24px;">
             <a href="{{ url('/menu/' . $order->table->qr_token) }}">Kembali ke menu</a>

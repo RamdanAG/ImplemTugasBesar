@@ -207,4 +207,27 @@ class OrderTest extends TestCase
             ->assertDontSee('Nasi Goreng Baru')
             ->assertSee('18.000');
     }
+
+    public function test_halaman_pembayaran_menautkan_ke_status_pesanan_session_ini(): void
+    {
+        $meja = $this->siapkanMeja();
+        $order = $this->buatPesanan($meja);
+
+        $this->withSession(['pesanan_saya' => [$order->order_number]])
+            ->get('/payment/' . $order->order_number)
+            ->assertOk()
+            ->assertSee('Lihat status pesanan')
+            ->assertSee(url('/order/' . $order->order_number));
+    }
+
+    public function test_halaman_pembayaran_tidak_menampilkan_tautan_status_di_session_lain(): void
+    {
+        $meja = $this->siapkanMeja();
+        $order = $this->buatPesanan($meja);
+
+        $this->withSession(['pesanan_saya' => []])
+            ->get('/payment/' . $order->order_number)
+            ->assertOk()
+            ->assertDontSee('Lihat status pesanan');
+    }
 }
