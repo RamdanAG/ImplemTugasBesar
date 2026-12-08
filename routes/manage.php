@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\TableController;
 use Illuminate\Support\Facades\Route;
 
 // manajemen menu, kategori, meja, dan QR Code (Orang 4)
@@ -15,4 +16,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('menus', MenuController::class)
         ->parameters(['menus' => 'menuItem'])
         ->except(['show']);
+
+    Route::patch('tables/{table}/active', [TableController::class, 'toggleActive'])
+        ->whereNumber('table')->name('tables.active');
+
+    Route::resource('tables', TableController::class)->except(['show', 'destroy']);
 });
