@@ -20,5 +20,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::patch('tables/{table}/active', [TableController::class, 'toggleActive'])
         ->whereNumber('table')->name('tables.active');
 
+    Route::get('tables/{table}/qr', [TableController::class, 'qr'])
+        ->whereNumber('table')->name('tables.qr');
+    Route::get('tables/{table}/qr/download', [TableController::class, 'qrDownload'])
+        ->whereNumber('table')->name('tables.qr.download');
+    Route::post('tables/{table}/token', [TableController::class, 'regenerateToken'])
+        ->whereNumber('table')->name('tables.token');
+
     Route::resource('tables', TableController::class)->except(['show', 'destroy']);
 });

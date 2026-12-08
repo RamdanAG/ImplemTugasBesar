@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\RestaurantTable;
+use App\Support\QrImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -57,6 +58,32 @@ class TableController extends Controller
         $table->update(['is_active' => !$table->is_active]);
 
         return back()->with('success', 'Meja ' . $table->table_number . ($table->is_active ? ' diaktifkan.' : ' dinonaktifkan.'));
+    }
+
+    public function qr(RestaurantTable $table)
+    {
+        $url = QrImage::menuUrl($table->qr_token);
+        $svg = QrImage::svgInline($url, 300);
+
+        return view('admin.tables.qr', compact('table', 'url', 'svg'));
+    }
+
+    public function qrDownload(RestaurantTable $table)
+    {
+        $svg = QrImage::svg(QrImage::menuUrl($table->qr_token), 600);
+
+        return response($svg, 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Content-Disposition' => 'attachment; filename="qr-meja-' . Str::slug($table->table_number) . '.svg"',
+        ]);
+    }
+
+    public function regenerateToken(RestaurantTable $table)
+    {
+        $table->update(['qr_token' => $this->tokenBaru()]);
+
+        return redirect()->route('admin.tables.qr', $table)
+            ->with('success', 'Token meja ' . $table->table_number . ' dibuat ulang. QR Code lama tidak berlaku lagi, cetak QR yang baru.');
     }
 
     private function validasi(Request $request, ?RestaurantTable $table = null): array
