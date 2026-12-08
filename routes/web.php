@@ -15,3 +15,6 @@ require __DIR__ . '/payments.php';
 
 // Rute keranjang dan pesanan pelanggan (Orang 3)
 require __DIR__ . '/orders.php';
+
+// Rute manajemen menu, kategori, meja, dan QR (Orang 4)
+require __DIR__ . '/manage.php';
