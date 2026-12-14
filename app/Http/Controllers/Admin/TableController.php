@@ -95,6 +95,18 @@ class TableController extends Controller
                 'required', 'string', 'max:20',
                 'regex:/^[A-Za-z0-9][A-Za-z0-9 \-]*$/',
                 Rule::unique('restaurant_tables', 'table_number')->ignore($table?->id),
+                function (string $attribute, mixed $value, $fail) use ($table): void {
+                    $normalized = mb_strtolower(trim((string) $value), 'UTF-8');
+                    $query = RestaurantTable::query()->whereRaw('LOWER(table_number) = ?', [$normalized]);
+
+                    if ($table) {
+                        $query->where('id', '!=', $table->id);
+                    }
+
+                    if ($query->exists()) {
+                        $fail('Nomor meja sudah digunakan.');
+                    }
+                },
             ],
         ]);
     }

@@ -50,7 +50,7 @@ class Cart
 
     public static function clear(): void
     {
-        session()->forget(self::KEY);
+        session([self::KEY => []]);
     }
 
     public static function lines(): array

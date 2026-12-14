@@ -140,11 +140,45 @@
             padding: 30px 10px;
             color: #777;
         }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .top-nav-links {
+            display: flex;
+            gap: 14px;
+        }
+
+        .top-nav a {
+            color: #222;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .top-nav a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 
 <body>
     <div class="container">
+
+        <nav class="top-nav">
+            <span>Menora</span>
+            <div class="top-nav-links">
+                <a href="{{ route('cart.index') }}">Keranjang ({{ \App\Support\Cart::count() }})</a>
+                <a href="{{ route('order.history') }}">Pesanan saya</a>
+            </div>
+        </nav>
 
         <div class="header">
             <h1>Menu Menora</h1>

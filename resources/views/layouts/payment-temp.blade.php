@@ -23,10 +23,18 @@ header {
     display: flex;
     gap: 24px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 header strong {
     font-size: 18px;
+}
+
+header nav {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    flex: 1;
 }
 
 header a {
@@ -34,8 +42,21 @@ header a {
     text-decoration: none;
 }
 
-header a:hover {
+header a:hover,
+header a.aktif {
     text-decoration: underline;
+}
+
+header form {
+    margin: 0;
+}
+
+header button {
+    border: 1px solid #111;
+    background: #fff;
+    padding: 6px 12px;
+    font: inherit;
+    cursor: pointer;
 }
 
 main {
@@ -145,11 +166,7 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
     </style>
 </head>
 <body>
-    <header>
-        <strong>Menora</strong>
-        <a href="{{ route('admin.transactions.index') }}">Transaksi</a>
-        <a href="{{ route('admin.reports.index') }}">Laporan</a>
-    </header>
+    @include('layouts._admin-header')
     <main>
         @yield('content')
     </main>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Admin;
 use App\Models\Category;
 use App\Models\MenuItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -10,6 +11,17 @@ use Tests\TestCase;
 class CategoryManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(Admin::create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password123',
+        ]), 'admin');
+    }
 
     public function test_daftar_kategori(): void
     {
