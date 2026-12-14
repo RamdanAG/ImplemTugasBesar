@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Admin;
 use App\Models\Category;
 use App\Models\MenuItem;
 use App\Models\Order;
@@ -15,6 +16,17 @@ use Tests\TestCase;
 class MenuManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(Admin::create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password123',
+        ]), 'admin');
+    }
 
     private function siapkanKategoriDanMenu(array $menu = []): array
     {

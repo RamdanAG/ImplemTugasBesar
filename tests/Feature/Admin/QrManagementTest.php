@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Admin;
 use App\Models\RestaurantTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -10,6 +11,17 @@ use Tests\TestCase;
 class QrManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(Admin::create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password123',
+        ]), 'admin');
+    }
 
     public function test_halaman_qr_memuat_svg_dan_alamat_app_url(): void
     {

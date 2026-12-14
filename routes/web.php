@@ -18,3 +18,6 @@ require __DIR__ . '/orders.php';
 
 // Rute manajemen menu, kategori, meja, dan QR (Orang 4)
 require __DIR__ . '/manage.php';
+
+// Rute autentikasi dan dashboard admin (Orang 1)
+require __DIR__ . '/admin.php';

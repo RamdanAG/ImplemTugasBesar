@@ -9,9 +9,11 @@
         body { margin: 0; font-family: system-ui, sans-serif; color: #111; background: #fff; }
         header { padding: 14px 24px; border-bottom: 1px solid #111; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
         header strong { font-size: 18px; }
-        header nav { display: flex; gap: 16px; flex-wrap: wrap; }
+        header nav { display: flex; gap: 16px; flex-wrap: wrap; flex: 1; }
         header a { color: #111; text-decoration: none; }
-        header a:hover { text-decoration: underline; }
+        header a:hover, header a.aktif { text-decoration: underline; }
+        header form { margin: 0; }
+        header button { border: 1px solid #111; background: #fff; padding: 6px 12px; font: inherit; cursor: pointer; }
         main { max-width: 1000px; margin: 0 auto; padding: 24px; }
         h2 { font-size: 16px; margin: 24px 0 8px; }
         table { width: 100%; border-collapse: collapse; }
@@ -22,16 +24,7 @@
     @stack('styles')
 </head>
 <body>
-    <header>
-        <strong>Menora Admin</strong>
-        <nav>
-            @foreach ([['Menu', 'admin.menus.index'], ['Kategori', 'admin.categories.index'], ['Meja', 'admin.tables.index']] as [$label, $nama])
-                @if (Route::has($nama))
-                    <a href="{{ route($nama) }}">{{ $label }}</a>
-                @endif
-            @endforeach
-        </nav>
-    </header>
+    @include('layouts._admin-header')
 
     <main>
         @if (session('success'))

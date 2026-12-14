@@ -5,8 +5,8 @@ use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Customer\PaymentController;
 use Illuminate\Support\Facades\Route;
 
-// rute admin: middleware auth dari Orang 1 ditambah nanti kalau sudah merge
-Route::prefix('admin')->name('admin.')->group(function () {
+// rute admin: diproteksi middleware admin
+Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');

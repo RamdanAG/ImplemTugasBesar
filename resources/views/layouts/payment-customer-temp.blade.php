@@ -18,8 +18,25 @@ body {
 }
 
 header {
-    padding: 14px 20px;
+    padding: 12px 20px;
     border-bottom: 1px solid #111;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+header strong {
+    margin-right: auto;
+}
+
+header a {
+    color: #111;
+    text-decoration: none;
+}
+
+header a:hover {
+    text-decoration: underline;
 }
 
 main {
@@ -123,7 +140,14 @@ button {
     </style>
 </head>
 <body>
-    <header><strong>Menora</strong></header>
+    <header>
+        <strong>Menora</strong>
+        @if (session('qr_token'))
+            <a href="{{ url('/menu/' . session('qr_token')) }}">Menu</a>
+        @endif
+        <a href="{{ route('cart.index') }}">Keranjang ({{ \App\Support\Cart::count() }})</a>
+        <a href="{{ route('order.history') }}">Pesanan saya</a>
+    </header>
     <main>
         @if (session('info'))
             <div class="pesan">{{ session('info') }}</div>

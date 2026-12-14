@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Admin;
 use App\Models\RestaurantTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -9,6 +10,17 @@ use Tests\TestCase;
 class TableManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(Admin::create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password123',
+        ]), 'admin');
+    }
 
     public function test_daftar_meja_urutan_natural(): void
     {
@@ -108,8 +120,9 @@ class TableManagementTest extends TestCase
     {
         $meja = RestaurantTable::create(['table_number' => '1', 'qr_token' => str_repeat('E', 32), 'is_active' => true]);
 
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('admin.tables.destroy'));
         $this->delete('/admin/tables/' . $meja->id)
-            ->assertStatus(404);
+            ->assertStatus(405);
 
         $this->assertDatabaseHas('restaurant_tables', ['id' => $meja->id]);
     }

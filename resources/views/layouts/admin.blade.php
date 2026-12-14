@@ -27,31 +27,7 @@
     @stack('styles')
 </head>
 <body>
-    @php
-        $menuNav = [
-            ['Dashboard', 'admin.dashboard', 'admin.dashboard'],
-            ['Menu', 'admin.menus.index', 'admin.menus.*'],
-            ['Kategori', 'admin.categories.index', 'admin.categories.*'],
-            ['Meja', 'admin.tables.index', 'admin.tables.*'],
-            ['Transaksi', 'admin.transactions.index', 'admin.transactions.*'],
-            ['Laporan', 'admin.reports.index', 'admin.reports.*'],
-        ];
-    @endphp
-
-    <header>
-        <strong>Menora Admin</strong>
-        <nav>
-            @foreach ($menuNav as [$label, $nama, $pola])
-                @if (Route::has($nama))
-                    <a href="{{ route($nama) }}" class="{{ request()->routeIs($pola) ? 'aktif' : '' }}">{{ $label }}</a>
-                @endif
-            @endforeach
-        </nav>
-        <form method="POST" action="{{ route('admin.logout') }}">
-            @csrf
-            <button type="submit">Keluar</button>
-        </form>
-    </header>
+    @include('layouts._admin-header')
 
     <main>
         @if (session('success'))

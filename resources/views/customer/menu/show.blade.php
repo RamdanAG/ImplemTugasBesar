@@ -109,16 +109,45 @@
             background: #aaa;
             cursor: not-allowed;
         }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .top-nav-links {
+            display: flex;
+            gap: 14px;
+        }
+
+        .top-nav a {
+            color: #222;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .top-nav a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 
 <body>
     <div class="container">
 
-        <a class="back"
-           href="{{ url('/menu/' . $table->qr_token) }}">
-            &larr; Kembali ke Menu
-        </a>
+        <nav class="top-nav">
+            <a href="{{ url('/menu/' . $table->qr_token) }}">&larr; Menu</a>
+            <div class="top-nav-links">
+                <a href="{{ route('cart.index') }}">Keranjang ({{ \App\Support\Cart::count() }})</a>
+                <a href="{{ route('order.history') }}">Pesanan saya</a>
+            </div>
+        </nav>
 
         @if ($menu->image)
             <img
