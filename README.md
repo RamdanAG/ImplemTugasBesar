@@ -1,58 +1,72 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Menora — Sistem Pemesanan & Pembayaran Restoran Berbasis QR Meja
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Versi:** `v1.0.0`  
+**Framework:** Laravel 13 (PHP 8.3+)
 
-## About Laravel
+Menora adalah aplikasi web pemesanan makanan dan minuman di restoran berbasis QR Code meja. Pelanggan cukup memindai QR Code di meja untuk melihat menu, memesan ke keranjang, melakukan checkout, dan menyelesaikan simulasi pembayaran tanpa perlu login. Admin dapat mengelola menu, kategori, meja, QR Code, transaksi, serta laporan penjualan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Pelanggan (Tanpa Login)
+- **Scan QR Meja (`/menu/{qrToken}`):** Validasi token meja aktif dan penyimpanan identitas meja di session.
+- **Daftar & Detail Menu (`/menu/{qrToken}/item/{id}`):** Pencarian menu, filter kategori, informasi ketersediaan, dan form tambah ke keranjang.
+- **Keranjang (`/cart`):** Ubah jumlah (1–99), hapus item, dan validasi ulang harga serta ketersediaan dari database.
+- **Checkout (`/checkout`):** Pembuatan pesanan transaksional dengan nomor unik `MNR-YYYYMMDD-XXXXXX`, snapshot item pesanan, dan riwayat status awal (`pending`).
+- **Pembayaran Simulasi (`/payment/{orderNumber}`):** Simulasi pembayaran via QRIS atau Transfer Bank (berhasil/gagal) serta endpoint status JSON (`/payment/{orderNumber}/status`).
+- **Status & Riwayat Pesanan (`/order/{orderNumber}`, `/orders`):** Pelacakan status pesanan, status pembayaran, dan riwayat perubahan status per session pengunjung.
 
-## Learning Laravel
+### Admin (Autentikasi Guard `admin`)
+- **Login & Dashboard (`/admin/login`, `/admin`):** Ringkasan total menu, menu tersedia, pesanan hari ini, pesanan per status, dan total penjualan.
+- **Manajemen Kategori (`/admin/categories`):** CRUD kategori dengan validasi unik case-insensitive.
+- **Manajemen Menu (`/admin/menus`):** CRUD menu, upload gambar (`storage/app/public/menu`), dan toggle ketersediaan.
+- **Manajemen Meja & QR Code (`/admin/tables`, `/admin/tables/{table}/qr`):** CRUD meja, toggle aktif/nonaktif, preview & cetak QR Code SVG, unduh SVG (`/qr/download`), dan buat ulang token QR.
+- **Transaksi (`/admin/transactions`):** Filter berdasarkan tanggal dan status pembayaran, plus ekspor CSV.
+- **Laporan Penjualan (`/admin/reports`):** Laporan harian dan bulanan, 5 menu terlaris, rekap per hari, serta ekspor CSV.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
+## Persyaratan & Instalasi
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP `>= 8.3`
+- Composer
+- Database MySQL / MariaDB / SQLite
 
 ```bash
-composer require laravel/boost --dev
 
-php artisan boost:install
+# 1. Install dependensi PHP
+composer install
+
+# 2. Salin konfigurasi environment
+cp .env.example .env
+php artisan key:generate
+
+# 3. Sesuaikan koneksi database dan APP_URL di .env, lalu migrasi & seed
+php artisan migrate --seed
+
+# 4. Buat symlink storage untuk foto menu
+php artisan storage:link
+
+# 5. Jalankan server lokal
+php artisan serve
+
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Akun Admin Default (Seeder)
+- **URL Login:** `/admin/login`
+- **Email:** `admin@menora.test`
+- **Password:** `password123`
 
-## Contributing
+> **Catatan QR Code:** Isi QR Code menggunakan `APP_URL` di `.env`. Jika QR akan dipindai dari HP di jaringan lokal yang sama, ubah `APP_URL` ke IP lokal komputer (misalnya `http://192.168.1.10:8000`).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Pengujian
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
 
-## Security Vulnerabilities
+php artisan test
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Status rilis `v1.0.0`: **97 test passed (327 assertions)**.
